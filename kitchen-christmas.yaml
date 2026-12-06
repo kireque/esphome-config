@@ -1,0 +1,10 @@
+---
+substitutions:
+  system_name: kitchen-christmas
+  host_name: kitchen-christmas.home.econline.nl
+  device_description: "Christmas decoration light string"
+  friendly_name: "Kitchen - Christmas"
+
+packages:
+  device: !include m5stack-atom-lite/base.yaml
+  entities: !include kitchen-christmas/entities.yaml
