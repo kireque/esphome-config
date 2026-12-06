@@ -53,13 +53,13 @@ packages:
 
 ## Active Devices
 
-- `bedroom-job-rocket-atom-lite.yaml` — WS2812 wake-up alarm light (M5Stack Atom Lite)
+- `bedroom-job-rocket.yaml` — WS2812 wake-up alarm light (M5Stack Atom Lite)
 - `bedroom-job-nebula.yaml` — Nebula light, bedroom Job
 - `bedroom-eva-nebula.yaml` — Nebula light, bedroom Eva
 - `kitchen-nspanel.yaml` — NSPanel touch display (Sonoff NSPanel)
+- `kitchen-christmas.yaml` — Christmas decoration LED string on GPIO26 (M5Stack Atom Lite)
 - `attic-laundry-room-open-air-mini.yaml` — Open Air Mini, attic/laundry room
 - `downstairs-hallway-sprinklers.yaml` — Sprinkler controller
 - `downstairs-hallway-waterp1meter.yaml` — Dutch P1 smart meter reader
-- `upstairs-office-speaker.yaml` — Office speaker
 
 All devices integrate with Home Assistant via the ESPHome API at `*.home.econline.nl`.
