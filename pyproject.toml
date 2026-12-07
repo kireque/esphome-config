@@ -1,0 +1,20 @@
+[project]
+name = "esphome-config"
+version = "0.1.0"
+description = "ESPHome device configs"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+  "esphome==2026.11.2",
+]
+
+[dependency-groups]
+dev = [
+  "yamllint==1.38.0",
+]
+
+[tool.uv]
+package = false
+environments = [
+  "sys_platform == 'linux'",
+]

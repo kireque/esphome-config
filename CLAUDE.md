@@ -63,3 +63,19 @@ packages:
 - `downstairs-hallway-waterp1meter.yaml` — Dutch P1 smart meter reader
 
 All devices integrate with Home Assistant via the ESPHome API at `*.home.econline.nl`.
+
+## Tooling
+
+`mise install` sets up Python + uv and runs `uv sync` (ESPHome is pinned in `pyproject.toml`, bumped by Renovate).
+
+```bash
+just lint               # yamllint --strict
+just validate-all       # esphome config on every top-level device file
+just validate <file>
+just compile <file>
+just upload <file>      # OTA
+just logs <file>
+```
+
+CI (`.github/workflows/validate.yaml`) runs yamllint and `esphome config` for every device with dummy secrets.
+The NSPanel-Easy remote package is pinned to a tag; when bumping it, upload the matching TFT as well.

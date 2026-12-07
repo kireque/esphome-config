@@ -10,3 +10,5 @@ lost+found
 **/platformio.ini
 /secrets.yaml
 /trash/
+.venv/
+.cache/

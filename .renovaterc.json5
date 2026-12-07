@@ -1,0 +1,19 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    "helpers:pinGitHubActionDigestsToSemver",
+    "github>kireque/home-ops//.renovate/customManagers.json5",
+    "github>kireque/home-ops//.renovate/semanticCommits.json5",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    ":timezone(Europe/Amsterdam)",
+  ],
+  packageRules: [
+    {
+      description: "NSPanel-Easy firmware and TFT must be updated together, never automerge",
+      matchDepNames: ["edwardtfn/NSPanel-Easy"],
+      automerge: false,
+    },
+  ],
+}
