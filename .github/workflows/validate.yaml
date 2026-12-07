@@ -41,7 +41,8 @@ jobs:
           wifi_pwd: ci-password
           wifi_fallback_ssid_password: ci-fallback
           domain_devices: .example.invalid
-          api_encryption_key: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+          # Non-zero dummy key: ESPHome rejects the all-zeros key
+          api_encryption_key: "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
           ota_password: ci-ota
           web_password: ci-web
           SECRETS
@@ -51,7 +52,11 @@ jobs:
           status=0
           for file in $(find . -maxdepth 1 -type f -name '*.yaml' ! -name secrets.yaml -exec grep -l '^substitutions:' {} \; | sort); do
             echo "::group::${file}"
-            uv run esphome config "${file}" > /dev/null || { echo "::error file=${file}::esphome config failed"; status=1; }
+            if ! out=$(uv run esphome config "${file}" 2>&1); then
+              grep -v '^INFO' <<< "${out}"
+              echo "::error file=${file}::esphome config failed"
+              status=1
+            fi
             echo "::endgroup::"
           done
           exit "${status}"
