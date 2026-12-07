@@ -16,7 +16,7 @@ lint:
 
 [doc('Validate all ESPHome device configs')]
 validate-all:
-    for file in {{ device_files }}; do just validate "${file}"; done
+    for file in {{ replace(device_files, "\n", " ") }}; do just validate "${file}"; done
 
 [doc('Validate an ESPHome device config')]
 validate file: (_exists file)
@@ -25,7 +25,7 @@ validate file: (_exists file)
 
 [doc('Compile all ESPHome device configs')]
 compile-all:
-    for file in {{ device_files }}; do just compile "${file}"; done
+    for file in {{ replace(device_files, "\n", " ") }}; do just compile "${file}"; done
 
 [doc('Compile an ESPHome device config')]
 compile file: (_exists file)
