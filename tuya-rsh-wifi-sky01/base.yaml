@@ -21,7 +21,7 @@ web_server:
 globals:
   - id: dim
     type: bool
-    restore_value: no
+    restore_value: false
     initial_value: "false"
 
 light:

@@ -12,42 +12,42 @@ web_server:
 globals:
   - id: alarm_enabled_state
     type: bool
-    restore_value: no
+    restore_value: false
     initial_value: "true"
 
   - id: suppress_active_sync_callbacks
     type: bool
-    restore_value: no
+    restore_value: false
     initial_value: "false"
 
   - id: last_sleep_key
     type: int
-    restore_value: yes
+    restore_value: true
     initial_value: "-1"
 
   - id: last_prewakeup_key
     type: int
-    restore_value: yes
+    restore_value: true
     initial_value: "-1"
 
   - id: last_wakeup_key
     type: int
-    restore_value: yes
+    restore_value: true
     initial_value: "-1"
 
   - id: last_phase_text
     type: std::string
-    restore_value: no
+    restore_value: false
     initial_value: '"Not yet run"'
 
   - id: next_phase_text
     type: std::string
-    restore_value: no
+    restore_value: false
     initial_value: '"Unknown"'
 
   - id: prewakeup_offset_minutes
     type: int
-    restore_value: no
+    restore_value: false
     initial_value: "15"
 
 # logger:

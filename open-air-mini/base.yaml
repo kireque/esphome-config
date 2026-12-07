@@ -22,23 +22,23 @@ web_server:
 globals:
   - id: disconnected_max_fan_speed
     type: int
-    restore_value: no
+    restore_value: false
     initial_value: "100"
   - id: disconnected_medium_fan_speed
     type: int
-    restore_value: no
+    restore_value: false
     initial_value: "60"
   - id: disconnected_default_fan_speed
     type: int
-    restore_value: no
+    restore_value: false
     initial_value: "25"
   - id: disconnected_hum_level_max_speed
     type: int
-    restore_value: no
+    restore_value: false
     initial_value: "75"
   - id: disconnected_hum_level_medium_speed
     type: int
-    restore_value: no
+    restore_value: false
     initial_value: "55"
 
 uart:
