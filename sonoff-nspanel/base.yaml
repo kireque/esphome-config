@@ -7,8 +7,10 @@
 packages:
   remote_package:
     url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
+    # Firmware and TFT must match: after bumping, upload the matching TFT too
+    # renovate: datasource=github-tags depName=edwardtfn/NSPanel-Easy
+    ref: v2026.12.0
+    refresh: 1d
     files:
       - nspanel_esphome.yaml # Basic package
       # Optional advanced and add-on configurations

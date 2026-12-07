@@ -111,7 +111,7 @@ dsmr:
   request_pin: ${dsmr_request_pin}
   gas_mbus_id: ${gas_mbus_id}
 
-#LED for measure status
+# LED for measure status
 output:
   - platform: ledc
     pin: ${output_led_green_pin}
@@ -228,7 +228,7 @@ sensor:
     filters:
       - multiply: 1000
 
-  #WaterMeter sensor part
+  # WaterMeter sensor part
   - platform: pulse_meter
     id: sensor_pulse_meter
     name: "Water Current Usage"
@@ -276,7 +276,7 @@ sensor:
       }
       return id(water_total_persistent) + current_delta;
 
-  #HDC1080 temp & hum sensor
+  # HDC1080 temp & hum sensor
   - platform: hdc1080
     temperature:
       id: sensor_temperature

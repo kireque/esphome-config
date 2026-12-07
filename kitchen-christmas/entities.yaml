@@ -9,7 +9,7 @@
 globals:
   - id: boot_done
     type: bool
-    restore_value: no
+    restore_value: false
     initial_value: "false"
 
 esphome:

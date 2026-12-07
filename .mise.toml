@@ -1,0 +1,14 @@
+[env]
+_.python.venv = { path = ".venv", create = true }
+
+[settings]
+python.uv_venv_auto = "create|source"
+
+[tools]
+python = "3.14"
+uv = "latest"
+just = "latest"
+gum = "latest"
+
+[hooks]
+postinstall = "uv sync"

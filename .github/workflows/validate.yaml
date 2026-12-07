@@ -1,0 +1,62 @@
+---
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint YAML
+        run: uv run yamllint --strict --format github .
+
+      - name: Create dummy secrets
+        run: |
+          cat > secrets.yaml <<'SECRETS'
+          wifi_ssid: ci-ssid
+          wifi_pwd: ci-password
+          wifi_fallback_ssid_password: ci-fallback
+          domain_devices: .example.invalid
+          # Non-zero dummy key: ESPHome rejects the all-zeros key
+          api_encryption_key: "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+          ota_password: ci-ota
+          web_password: ci-web
+          SECRETS
+
+      - name: Validate ESPHome configs
+        run: |
+          status=0
+          for file in $(find . -maxdepth 1 -type f -name '*.yaml' ! -name secrets.yaml -exec grep -l '^substitutions:' {} \; | sort); do
+            echo "::group::${file}"
+            if ! out=$(uv run esphome config "${file}" 2>&1); then
+              grep -v '^INFO' <<< "${out}"
+              echo "::error file=${file}::esphome config failed"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "${status}"
