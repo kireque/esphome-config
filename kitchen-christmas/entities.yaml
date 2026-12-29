@@ -6,6 +6,9 @@
 # Touching the light then crashes the device, so the status LED is only driven
 # once setup is complete (boot_done) and is synced from on_boot.
 
+# Makes the fallback access point usable to set up Wi-Fi
+captive_portal:
+
 globals:
   - id: boot_done
     type: bool
@@ -58,6 +61,9 @@ binary_sensor:
     pin:
       number: GPIO39
       inverted: true
+    # GPIO39 can glitch, which would toggle the lights
+    filters:
+      - delayed_on_off: 20ms
     on_press:
       - switch.toggle: switch_decoration
 
