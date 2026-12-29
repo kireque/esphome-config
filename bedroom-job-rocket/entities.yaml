@@ -57,6 +57,8 @@ esphome:
   on_boot:
     priority: -10
     then:
+      # Set the clock from the RTC, so the alarm also works without network after a power cut
+      - ds1307.read_time:
       - lambda: |-
           id(alarm_enabled_state) = true;
           ESP_LOGI("alarm", "Alarm enabled forced ON at boot");
