@@ -23,7 +23,8 @@ switch:
     name: "relay"
     pin: GPIO13
     id: switch_relay
-    restore_mode: RESTORE_DEFAULT_OFF
+    # Never reopen after a reboot: restoring would also restart the max runtime below
+    restore_mode: ALWAYS_OFF
     icon: mdi:water-pump
     on_turn_on:
       - logger.log: "Valve Turned On!"
