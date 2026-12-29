@@ -19,7 +19,7 @@ web_server:
     password: !secret web_password
 
 globals:
-  - id: dim
+  - id: dim_up
     type: bool
     restore_value: false
     initial_value: "false"
@@ -49,6 +49,7 @@ light:
     on_turn_off:
       then:
         - light.turn_off: btn_led
+        - script.execute: cancel_auto_off_if_dark
 
   - platform: monochromatic
     name: Laser
@@ -57,6 +58,9 @@ light:
     output: laser_pwm
     restore_mode: ALWAYS_OFF
     default_transition_length: 0s
+    on_turn_off:
+      then:
+        - script.execute: cancel_auto_off_if_dark
 
   - platform: monochromatic
     name: Button Led
@@ -100,6 +104,8 @@ output:
     pin: GPIO13
     min_power: 15%
     max_power: 80%
+    # Off must be 0%, not min_power
+    zero_means_zero: true
 
   - platform: esp8266_pwm
     id: btn_led_pwm
@@ -115,21 +121,27 @@ binary_sensor:
     name: Button
     id: button_1
     on_multi_click:
+      # Single click: both lights off, or on for 1 hour
       - timing:
           - ON for at most 1s
           - OFF for at least 0.350s
         then:
-          - light.turn_on:
-              id: rgb_light
-              brightness: 30%
-          - light.turn_on:
-              id: laser
-              brightness: 70%
-          - delay: 1h
-          - light.turn_off:
-              id: rgb_light
-          - light.turn_off:
-              id: laser
+          - if:
+              condition:
+                lambda: |-
+                  return id(rgb_light).remote_values.is_on() || id(laser).remote_values.is_on();
+              then:
+                - light.turn_off: rgb_light
+                - light.turn_off: laser
+              else:
+                - light.turn_on:
+                    id: rgb_light
+                    brightness: 30%
+                - light.turn_on:
+                    id: laser
+                    brightness: 70%
+                - script.execute: auto_off
+      # Double click: toggle the laser
       - timing:
           - ON for at most 1s
           - OFF for at most 0.35s
@@ -137,33 +149,41 @@ binary_sensor:
           - OFF for at least 0.35s
         then:
           - light.toggle: laser
+    # Hold: dim up or down, alternating
     on_press:
-      then:
-        - if:
-            condition:
-              lambda: |-
-                return id(dim);
-            then:
-              - delay: 0.1s
-              - while:
-                  condition:
-                    binary_sensor.is_on: button_1
-                  then:
-                    - light.dim_relative:
-                        id: rgb_light
-                        relative_brightness: -5%
-                    - delay: 0.1s
-              - lambda: |-
-                  id(dim) = (false);
-            else:
-              - delay: 0.1s
-              - while:
-                  condition:
-                    binary_sensor.is_on: button_1
-                  then:
-                    - light.dim_relative:
-                        id: rgb_light
-                        relative_brightness: 5%
-                    - delay: 0.1s
-              - lambda: |-
-                  id(dim) = (true);
+      - script.execute: hold_to_dim
+    on_release:
+      - script.stop: hold_to_dim
+
+script:
+  - id: auto_off
+    mode: restart
+    then:
+      - delay: 1h
+      - light.turn_off: rgb_light
+      - light.turn_off: laser
+
+  # Stop the timer once both lights are off, so it can't cut a later session short
+  - id: cancel_auto_off_if_dark
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return !id(rgb_light).remote_values.is_on() && !id(laser).remote_values.is_on();
+          then:
+            - script.stop: auto_off
+
+  # Starts after 1s: a click must not dim, because dimming turns the light on
+  - id: hold_to_dim
+    mode: restart
+    then:
+      - delay: 1s
+      - lambda: id(dim_up) = !id(dim_up);
+      - while:
+          condition:
+            binary_sensor.is_on: button_1
+          then:
+            - light.dim_relative:
+                id: rgb_light
+                relative_brightness: !lambda "return id(dim_up) ? 0.05f : -0.05f;"
+            - delay: 0.1s
