@@ -5,7 +5,7 @@ description = "ESPHome device configs"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-  "esphome==2026.11.2",
+  "esphome==2026.12.3",
 ]
 
 [dependency-groups]
