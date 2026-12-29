@@ -19,6 +19,19 @@ web_server:
     username: admin
     password: !secret web_password
 
+esphome:
+  on_boot:
+    priority: -100
+    then:
+      # No saved speed yet: the fan would be on at 0%, so start at the default speed
+      - if:
+          condition:
+            lambda: return id(fan_motor).state && id(fan_motor).speed == 0;
+          then:
+            - fan.turn_on:
+                id: fan_motor
+                speed: !lambda return id(disconnected_default_fan_speed);
+
 globals:
   - id: disconnected_max_fan_speed
     type: int
@@ -78,6 +91,7 @@ fan:
     output: open_air_mini
     name: "Open AIR Mini"
     id: fan_motor
+    restore_mode: RESTORE_DEFAULT_ON
 
 sensor:
   - platform: pulse_counter
@@ -91,15 +105,20 @@ sensor:
       name: "Open Duco CO2 Value"
     update_interval: 60s
 
+# Runs once per disconnection: waits out short outages (Home Assistant restart, reboot),
+# then sets the default speed. Stays active until the API is back, so later manual changes are kept.
 script:
   - id: disconnected_mode
     mode: single
     then:
+      - delay: 5min
       - logger.log: "Disconnected Mode Triggered"
       - fan.turn_on:
           id: fan_motor
           speed: !lambda |-
             return id(disconnected_default_fan_speed);
+      - wait_until:
+          api.connected:
 
 interval:
   - interval: 30s
@@ -111,7 +130,12 @@ interval:
               api.connected:
           then:
             - logger.log: "API disconnected"
-            - script.execute: disconnected_mode
+            - if:
+                condition:
+                  not:
+                    script.is_running: disconnected_mode
+                then:
+                  - script.execute: disconnected_mode
           else:
             - logger.log: "API connected"
             - script.stop: disconnected_mode
